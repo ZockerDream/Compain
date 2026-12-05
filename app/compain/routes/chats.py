@@ -68,7 +68,7 @@ class MessagePatch(BaseModel):
 
 
 class ReplyOptions(BaseModel):
-    reply_length: str = "medium"  # short | medium | long | xlong
+    reply_length: str = "short"  # short | medium | long | xlong (short by default: the self-hosted Mistral is slow on a processor)
     context_messages: int = Field(default=CONTEXT_MESSAGES, ge=4, le=200)
     language: str = "auto"  # auto | en | de
 

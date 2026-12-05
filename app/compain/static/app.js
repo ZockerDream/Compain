@@ -138,6 +138,12 @@
     { id: "modern", name: "Modern", sub: "Navigation on top, calm surfaces", glassy: false, top: true },
     { id: "modern-glass", name: "Modern Glass", sub: "Navigation on top, glass over a background", glassy: true, top: true }
   ];
+  // The Android app offers only these (per device, see activeDesign). V3 exists only there, on phones.
+  var APP_DESIGNS = [
+    { id: "classic", name: "Classic", sub: "Sidebar, solid surfaces", glassy: false, top: false },
+    { id: "glass", name: "Glass", sub: "Glass panels over a background", glassy: true, top: false },
+    { id: "v3", name: "V3", sub: "Floating bottom bar, flat bubbles. Phones only.", glassy: false, top: false, v3: true }
+  ];
   var BACKGROUNDS = [["dusk", "Dusk"], ["night", "Night"], ["forest", "Forest"], ["none", "None"], ["custom", "My picture"]];
   var MODELS = [
     { value: "self", label: "Self-hosted model (unlimited)" },
@@ -147,7 +153,7 @@
   var CONTEXTS = [[20, "Last 20 messages"], [60, "Last 60 messages + summary"], [200, "Last 200 messages + summary"]];
 
   function loadPrefs() {
-    var p = { palette: "ember", mode: "system", replyLength: "medium", ctx: 60, language: "auto", uiLanguage: "en",
+    var p = { palette: "ember", mode: "system", replyLength: "short", ctx: 60, language: "auto", uiLanguage: "en",
       design: "classic", bg: "dusk", blur: 22, alpha: 52, dim: 20 };
     try {
       var raw = localStorage.getItem("compain-prefs");
@@ -160,11 +166,24 @@
     // Also on the server, so every device of this user looks the same.
     if (me) api("/api/auth/preferences", { method: "PUT", body: prefs }).catch(function () { /* offline: kept on this device */ });
   }
+  // The Android app has its own design, stored on that device only (localStorage "compain.app.design").
+  // The browser keeps the design in the account preferences. The two are independent.
+  function inAppShell() {
+    return !!(window.CompainApp && typeof window.CompainApp.serverUrl === "function");
+  }
+  function activeDesign() {
+    if (inAppShell()) {
+      var d = null;
+      try { d = localStorage.getItem("compain.app.design"); } catch (e) { /* blocked storage: default */ }
+      return APP_DESIGNS.some(function (x) { return x.id === d; }) ? d : "classic";
+    }
+    return prefs.design || "classic";
+  }
   function applyPrefs() {
     if (window.CompainI18n) window.CompainI18n.setLanguage(prefs.uiLanguage);
     if (OLD_PALETTES[prefs.palette]) prefs.palette = OLD_PALETTES[prefs.palette];
     var root = document.documentElement;
-    root.setAttribute("data-design", prefs.design || "classic");
+    root.setAttribute("data-design", activeDesign());
     root.setAttribute("data-bg", prefs.bg || "dusk");
     // Own background picture (only this user sees it); the version forces a reload after a new upload.
     if (prefs.bg === "custom") root.style.setProperty("--user-bg", 'url("/api/auth/background?v=' + (state.bgVersion || 0) + '")');
@@ -1853,19 +1872,27 @@
     CONTEXTS.forEach(function (c) { ctx.appendChild(el("option", { value: String(c[0]), selected: prefs.ctx === c[0], text: c[1] })); });
     ctx.addEventListener("change", function () { prefs.ctx = Number(ctx.value); savePrefs(); toast("Context saved"); });
 
+    var inShell = inAppShell();
+    var current = activeDesign();
     var designs = el("div", { class: "design-grid", role: "radiogroup", "aria-label": "Design" });
-    DESIGNS.forEach(function (d) {
-      var mini = el("span", { class: "mini" + (d.glassy ? " glassy" : "") },
-        d.top ? el("span", { class: "bar" }, el("b")) : el("span", { class: "side" }),
-        el("span", { class: "panel", style: d.top ? "left:6px;top:26px" : "left:calc(22% + 12px);top:6px" }));
-      designs.appendChild(el("button", { class: "design-card", role: "radio", "aria-checked": prefs.design === d.id ? "true" : "false", "data-design-id": d.id,
-        onclick: function () { prefs.design = d.id; savePrefs(); applyPrefs(); renderSettings(); } },
+    (inShell ? APP_DESIGNS : DESIGNS).forEach(function (d) {
+      var mini = d.v3
+        ? el("span", { class: "mini v3" }, el("span", { class: "panel", style: "left:8px;top:8px;right:8px;bottom:30px" }), el("span", { class: "nav-pill" }))
+        : el("span", { class: "mini" + (d.glassy ? " glassy" : "") },
+          d.top ? el("span", { class: "bar" }, el("b")) : el("span", { class: "side" }),
+          el("span", { class: "panel", style: d.top ? "left:6px;top:26px" : "left:calc(22% + 12px);top:6px" }));
+      designs.appendChild(el("button", { class: "design-card", role: "radio", "aria-checked": current === d.id ? "true" : "false", "data-design-id": d.id,
+        onclick: function () {
+          if (inShell) setAppPref("design", d.id);
+          else { prefs.design = d.id; savePrefs(); }
+          applyPrefs(); renderSettings();
+        } },
         mini,
-        el("span", { class: "name" }, el("span", { text: d.name }), prefs.design === d.id ? el("span", { class: "pill accent", text: "Active" }) : null),
+        el("span", { class: "name" }, el("span", { text: d.name }), current === d.id ? el("span", { class: "pill accent", text: "Active" }) : null),
         el("span", { class: "sub", text: d.sub })));
     });
     var glassCard = null;
-    if (prefs.design === "glass" || prefs.design === "modern-glass") {
+    if (current === "glass" || current === "modern-glass") {
       var bgs = el("div", { class: "segmented", role: "group", "aria-label": "Background" });
       var bgFile = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", style: "display:none", "aria-label": "Background picture" });
       bgFile.addEventListener("change", async function () {
@@ -1906,7 +1933,7 @@
     view.appendChild(el("div", { class: "page-head" }, el("div", null, el("div", { class: "caps eyebrow", text: "Preferences" }), el("h1", { text: "Settings" }),
       el("p", { text: "Changes apply at once on all your devices." }))));
     view.appendChild(el("div", { class: "grid", style: "gap:18px" },
-      el("div", { class: "card" }, el("h2", { text: "Design" }), el("p", { class: "muted small", style: "margin:6px 0 16px", text: "How Compain looks on all your devices." }), designs),
+      el("div", { class: "card" }, el("h2", { text: "Design" }), el("p", { class: "muted small", style: "margin:6px 0 16px", text: inShell ? "How Compain looks in this app." : "How Compain looks on all your devices." }), designs),
       glassCard,
       el("div", { class: "card" }, el("h2", { text: "Color theme" }), el("p", { class: "muted small", style: "margin:6px 0 16px", text: "Accent color and tinted surfaces for the whole app." }), swatches),
       el("div", { class: "card" }, el("div", { class: "row", style: "justify-content:space-between;flex-wrap:wrap;gap:14px" },

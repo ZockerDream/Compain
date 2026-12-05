@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compain · V3 Phone (Entwurf)</title>
+<!-- Draft of the V3 design for the Android app only (phones). Static mockup, not connected to the app.
+     The real styles are in app/compain/static/designs.css (block "V3"); keep both in step. -->
+<style>
+  :root {
+    --bg: #0c0c0f; --surface: #151519; --surface-2: #1d1d23; --line: #282830;
+    --fg: #f2f1ee; --muted: #9b9aa3; --accent: #e8703a; --accent-fg: #0c0c0f;
+    --accent-soft: rgb(232 112 58 / .14); --glow: rgb(232 112 58 / .16);
+    --display: "Georgia", serif; --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 24px 64px; background: #050507; color: var(--fg); font-family: var(--body); }
+  .intro { max-width: 760px; margin: 0 auto 28px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .intro h1 { color: var(--fg); font-size: 22px; margin: 0 0 6px; }
+  .row { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+  .label { text-align: center; color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+  /* A phone frame at the size used for testing: 412 x 891 */
+  .phone { width: 412px; height: 891px; border-radius: 42px; overflow: hidden; position: relative; background: var(--bg);
+    border: 10px solid #1b1b20; box-shadow: 0 30px 60px rgb(0 0 0 / .5); }
+  .screen { position: absolute; inset: 0; background: radial-gradient(900px 420px at 50% -12%, var(--glow), transparent 62%), var(--bg); }
+
+  /* top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 44px 22px 10px; }
+  .top .brand { font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .btn-round { width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; color: var(--fg); font-size: 16px; }
+  h2.page { font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 14px 22px 4px; }
+  .eyebrow { margin: 0 22px; font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+  /* cards and lists */
+  .list { margin: 18px 16px 0; display: grid; gap: 12px; }
+  .card { background: var(--surface); border-radius: 24px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
+  .avatar { width: 46px; height: 46px; border-radius: 16px; background: linear-gradient(135deg, #3b2a5a, #e8703a); flex: 0 0 auto; }
+  .card .t { font-weight: 600; font-size: 16px; }
+  .card .s { color: var(--muted); font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card > div:nth-child(2) { flex: 1; min-width: 0; }
+  .card .time { color: var(--muted); font-size: 12px; align-self: flex-start; flex: 0 0 auto; }
+
+  /* chat */
+  .chat { position: absolute; top: 108px; left: 0; right: 0; bottom: 0; padding: 8px 16px 120px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 84%; }
+  .msg .bubble { padding: 13px 17px; border-radius: 26px; font-size: 15px; line-height: 1.55; }
+  .msg.char .bubble { border: 1px solid var(--line); border-bottom-left-radius: 8px; font-family: var(--display); font-size: 16px; }
+  .msg.char em { color: color-mix(in srgb, var(--fg) 68%, var(--accent)); }
+  .msg.user { align-self: flex-end; }
+  .msg.user .bubble { background: var(--accent); color: var(--accent-fg); border-bottom-right-radius: 8px; }
+
+  /* floating navigation: full-width bar, visible capsule */
+  .bottombar { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px 22px; z-index: 5; }
+  .capsule { position: absolute; inset: 10px 14px 22px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 30px rgb(0 0 0 / .28); }
+  .nav { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+  .nav div { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border-radius: 22px; font-size: 11px; color: var(--muted); }
+  .nav div i { width: 20px; height: 20px; border-radius: 7px; border: 2px solid currentColor; display: block; opacity: .85; }
+  .nav div.on { background: var(--accent); color: var(--accent-fg); }
+  .nav div.on i { border-color: var(--accent-fg); }
+
+  /* settings */
+  .sett { margin: 18px 16px 0; display: grid; gap: 14px; }
+  .sett .card { flex-direction: column; align-items: stretch; gap: 12px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .opt { border-radius: 20px; padding: 10px; background: var(--surface-2); border: 2px solid transparent; font-size: 13px; }
+  .opt .thumb { height: 76px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); position: relative; overflow: hidden; margin-bottom: 8px; }
+  .opt .thumb .p { position: absolute; left: 8px; right: 8px; top: 8px; bottom: 26px; border-radius: 10px; background: var(--surface-2); }
+  .opt .thumb .n { position: absolute; left: 22%; right: 22%; bottom: 7px; height: 12px; border-radius: 99px; background: var(--accent); }
+  .opt.on { border-color: var(--accent); background: var(--surface); }
+  .opt b { display: block; font-weight: 600; }
+  .opt span { color: var(--muted); font-size: 11.5px; }
+  .note { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 0 22px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Compain · V3 (nur Handy, Entwurf)</h1>
+  Eine Vorschau für die Android-App. Die App zeigt in den Einstellungen nur Classic, Glass und V3. Der Browser ist davon unabhängig und behält seine vier Designs.
+  Leitidee: eine schwebende Leiste unten statt einer vollen Leiste, flache Karten mit weicheren Ecken, Nutzer-Blasen in Akzentfarbe und Figur-Blasen als Umriss.
+  Maße: 412 × 891 (Galaxy S25 Ultra), dunkles Farbschema „Ember“.
+</div>
+
+<div class="row">
+
+  <!-- 1. Chats -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="top"><span class="brand">Compain</span><span class="btn-round">+</span></div>
+      <h2 class="page">Chats</h2>
+      <div class="eyebrow">Zuletzt</div>
+      <div class="list">
+        <div class="card"><div class="avatar"></div><div><div class="t">Mira Vale</div><div class="s">*lehnt sich ans Fenster* Du bist spät dran.</div></div><div class="time">21:04</div></div>
+        <div class="card"><div class="avatar" style="background:linear-gradient(135deg,#1f4f6b,#2f8fd8)"></div><div><div class="t">Der Wächter</div><div class="s">Die Brücke ist seit dem Winter gebrochen.</div></div><div class="time">Gestern</div></div>
+        <div class="card"><div class="avatar" style="background:linear-gradient(135deg,#4a3a1c,#f59e0b)"></div><div><div class="t">Lio</div><div class="s">Nächste Runde morgen?</div></div><div class="time">Mo</div></div>
+      </div>
+      <nav class="bottombar"><div class="capsule"></div>
+        <div class="nav"><div><i></i>Start</div><div class="on"><i></i>Chats</div><div><i></i>Charaktere</div><div><i></i>Community</div><div><i></i>Profil</div></div>
+      </nav>
+    </div></div>
+    <div class="label">1 · Chat-Liste</div>
+  </div>
+
+  <!-- 2. Chat -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="top"><span class="btn-round">‹</span><span class="brand" style="color:var(--fg)">Mira Vale</span><span class="btn-round">⋮</span></div>
+      <div class="chat">
+        <div class="msg char"><div class="bubble"><em>lehnt sich ans Fenster und lächelt</em> Du bist spät dran. Ich dachte schon, du kommst nicht mehr.</div></div>
+        <div class="msg user"><div class="bubble">Der Regen hat die Straßen gesperrt.</div></div>
+        <div class="msg char"><div class="bubble"><em>nickt langsam</em> Dann bleib. Der Tee ist noch warm.</div></div>
+      </div>
+      <nav class="bottombar"><div class="capsule"></div>
+        <div class="nav"><div><i></i>Start</div><div class="on"><i></i>Chats</div><div><i></i>Charaktere</div><div><i></i>Community</div><div><i></i>Profil</div></div>
+      </nav>
+    </div></div>
+    <div class="label">2 · Chat (Vollbild-Option bleibt wie bisher)</div>
+  </div>
+
+  <!-- 3. Settings -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="top"><span class="brand">Compain</span><span class="btn-round">⚙</span></div>
+      <h2 class="page">Einstellungen</h2>
+      <div class="eyebrow">App</div>
+      <div class="sett">
+        <div class="card">
+          <div><div class="t">Design</div><div class="s" style="white-space:normal">So sieht Compain in dieser App aus.</div></div>
+          <div class="opts">
+            <div class="opt"><div class="thumb"><div class="p" style="right:auto;width:22%"></div></div><b>Classic</b><span>Seitenleiste</span></div>
+            <div class="opt"><div class="thumb" style="background:linear-gradient(180deg,#1b1640,#5b2a86 52%,#f08a4b 80%)"><div class="p" style="background:rgb(255 255 255 / .22)"></div></div><b>Glass</b><span>Glas über Bild</span></div>
+            <div class="opt on"><div class="thumb"><div class="p"></div><div class="n"></div></div><b>V3</b><span>Schwebende Leiste</span></div>
+          </div>
+        </div>
+        <div class="card" style="flex-direction:row;justify-content:space-between"><div><div class="t">Chats im Vollbild</div><div class="s" style="white-space:normal">Leiste ausblenden, während ein Chat offen ist.</div></div></div>
+      </div>
+      <nav class="bottombar"><div class="capsule"></div>
+        <div class="nav"><div><i></i>Start</div><div><i></i>Chats</div><div><i></i>Charaktere</div><div><i></i>Community</div><div class="on"><i></i>Profil</div></div>
+      </nav>
+    </div></div>
+    <div class="label">3 · Einstellungen, App-Design</div>
+  </div>
+
+</div>
+</body>
+</html>

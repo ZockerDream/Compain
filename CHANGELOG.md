@@ -2,6 +2,12 @@
 
 All notable changes to Compain. Newest first.
 
+## 1.15.0 – 2026-12-05
+
+- **Shorter standard replies.** New chats ask for *Short* replies (about 25 words) instead of *Medium*, which keeps replies of the self-hosted Mistral model within a minute on a processor. Chats that already saved *Medium* keep it; change it in Settings → Reply length.
+- **Android app has its own design.** The app offers *Classic*, *Glass* and the new *V3* in Settings; the choice is stored on that device only. The browser keeps its four designs and its own choice, the two are independent.
+- **V3 design (phones only, Android app).** A floating bottom bar, flat rounded cards, solid accent bubbles for the user and outlined bubbles for the character, larger headings. Wide screens show the classic look. The draft is in `design/v3-phone-mockup.html`.
+
 ## 1.14.0 – 2026-11-26
 
 - **Much faster replies in long chats: the model no longer reads the whole story again for every reply.** The model server keeps what it has read (prompt cache), but only while the start of the prompt stays the same. Until now the window of recent messages moved by one message with every reply, so in a long chat the model had to read everything again (minutes on a processor). Now the window moves in steps (a third of *Context sent to the model*, for example every 20 messages at 60), and the relationship note, which changes every few messages, sits right before the reply instead of at the start. Measured: one more message in a chat of 3400 tokens took 4 s instead of 27–33 s.

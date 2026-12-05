@@ -118,6 +118,8 @@
     "Compain is for adults only (18+).": "Compain ist nur für Erwachsene (18+).",
     "Extra long": "Extra lang",
     "Design": "Design", "How Compain looks on all your devices.": "So sieht Compain auf all deinen Geräten aus.",
+    "How Compain looks in this app.": "So sieht Compain in dieser App aus.",
+    "Floating bottom bar, flat bubbles. Phones only.": "Schwebende Leiste unten, flache Blasen. Nur auf dem Handy.",
     "Classic": "Klassisch", "Sidebar, solid surfaces": "Seitenleiste, feste Flächen", "Glass": "Glass",
     "Glass panels over a background": "Glas-Flächen über einem Hintergrund", "Modern": "Modern",
     "Navigation on top, calm surfaces": "Navigation oben, ruhige Flächen", "Modern Glass": "Modern Glass",

@@ -402,3 +402,32 @@ pre.codes { padding: 12px 14px; border-radius: 12px; background: var(--surface-2
 .help-doc p { margin: 0; }
 .help-doc p + p, .help-doc p + ul, .help-doc ul + p, .help-doc p + ol, .help-doc ol + p, .help-doc pre + p, .help-doc p + pre { margin-top: .7em; }
 .help-doc pre { font-size: 13px; }
+
+/* ---------- V3 (Android app only, phones only) ----------
+   Set by the app per device (localStorage compain.app.design = "v3"); the browser never offers it.
+   Look: a floating capsule for navigation, flat rounded cards, solid accent bubbles for the user and
+   quiet outlined bubbles for the character, larger headings. Wide screens show the normal look. */
+.design-card .mini.v3 { background: radial-gradient(120px 60px at 80% 0%, var(--glow), transparent 70%), var(--bg); }
+.design-card .mini.v3 .panel { background: var(--surface-2); border: 0; border-radius: 12px; }
+.design-card .mini.v3 .nav-pill { position: absolute; left: 22%; right: 22%; bottom: 8px; height: 14px; border-radius: 99px; background: var(--accent); }
+@media (max-width: 900px) {
+  :root[data-design="v3"] body { background: radial-gradient(900px 420px at 50% -12%, var(--glow), transparent 62%), var(--bg); }
+  :root[data-design="v3"] .card { border: 0; border-radius: 24px; background: var(--surface); box-shadow: 0 1px 0 rgb(255 255 255 / .04) inset; }
+  :root[data-design="v3"] .page-head h1 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  /* Floating capsule: the bar itself stays full width (so the chat height, measured from the bar, still fits);
+     only its ::before is the visible capsule. */
+  :root[data-design="v3"] .bottombar {
+    isolation: isolate; background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); gap: 0;
+  }
+  :root[data-design="v3"] .bottombar::before {
+    content: ""; position: absolute; z-index: -1; inset: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 30px rgb(0 0 0 / .28);
+  }
+  :root[data-design="v3"] .bottombar button { border-radius: 22px; padding: 8px 0; }
+  :root[data-design="v3"] .bottombar button[aria-current="page"] { background: var(--accent); color: var(--accent-fg); }
+  :root[data-design="v3"] .msg .bubble { border-radius: 26px; box-shadow: none; }
+  :root[data-design="v3"] .msg.char .bubble { background: transparent; border: 1px solid var(--line); border-bottom-left-radius: 8px; }
+  :root[data-design="v3"] .msg.user .bubble { background: var(--accent); background-image: none; color: var(--accent-fg); border-bottom-right-radius: 8px; }
+  :root[data-design="v3"] .toast { border-radius: 20px; }
+}
