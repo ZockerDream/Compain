@@ -277,7 +277,7 @@ public class MainActivity extends Activity {
                 @Override public void onError(int error) {
                     // No match and silence are normal ends of a dictation, not errors.
                     if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) dictationStatus("end", "");
-                    else dictationStatus("error", String.valueOf(error));
+                    else dictationStatus("error", errorName(error));
                 }
             });
         }
@@ -286,6 +286,24 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang == null || lang.isEmpty() ? Locale.getDefault().toLanguageTag() : lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         speech.startListening(i);
+    }
+
+    /** Name of a recogniser error, so the page can say what went wrong (see dictationErrorText in app.js). */
+    private static String errorName(int error) {
+        switch (error) {
+            case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: return "network-timeout";
+            case SpeechRecognizer.ERROR_NETWORK: return "network";
+            case SpeechRecognizer.ERROR_AUDIO: return "audio";
+            case SpeechRecognizer.ERROR_SERVER: return "server";
+            case SpeechRecognizer.ERROR_CLIENT: return "client";
+            case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "busy";
+            case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: return "permission";
+            case SpeechRecognizer.ERROR_TOO_MANY_REQUESTS: return "too-many-requests";
+            case SpeechRecognizer.ERROR_SERVER_DISCONNECTED: return "server-disconnected";
+            case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED: return "language-not-supported";
+            case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE: return "language-unavailable";
+            default: return "code-" + error;
+        }
     }
 
     private void sendResult(String state, Bundle b) {

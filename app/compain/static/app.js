@@ -636,6 +636,27 @@
     var de = prefs.uiLanguage === "de" || (prefs.uiLanguage !== "en" && (navigator.language || "").indexOf("de") === 0);
     return de ? "de-DE" : "en-US";
   }
+  // What went wrong, in words. Browser error names and the Android recogniser's names both end up here.
+  function dictationErrorText(code) {
+    var texts = {
+      "unavailable": "Speech to text is not available on this device.",
+      "network": "The speech service cannot be reached. It needs an internet connection.",
+      "network-timeout": "The speech service cannot be reached. It needs an internet connection.",
+      "server": "The speech service has an error. Try again in a moment.",
+      "server-disconnected": "The speech service has an error. Try again in a moment.",
+      "not-allowed": "Allow the microphone for this site, then try again.",
+      "service-not-allowed": "Allow the microphone for this site, then try again.",
+      "permission": "Allow the microphone for Compain, then tap the button again.",
+      "audio-capture": "No microphone found.",
+      "audio": "The microphone does not deliver sound.",
+      "language-not-supported": "This language is not available for speech to text.",
+      "language-unavailable": "This language is not available for speech to text.",
+      "busy": "The speech recogniser is busy. Try again in a moment.",
+      "too-many-requests": "Too many speech requests. Try again in a moment.",
+      "client": "The phone's speech recogniser has an error. Check that its speech service is installed and set up."
+    };
+    return texts[code] || ("Speech to text stopped (" + code + ").");
+  }
   function endDictation() {
     if (!dictation) return;
     dictation.button.classList.remove("on");
@@ -651,6 +672,8 @@
     if (dictation) { stopDictation(); return; }
     var engine = dictationEngine();
     if (!engine) { toast("Speech to text is not available on this device."); return; }
+    // Browsers give no microphone on plain http (only https and localhost), and then the speech service never starts.
+    if (engine === "browser" && !window.isSecureContext) { toast("Speech to text needs https or localhost. The browser does not allow the microphone on this address."); return; }
     dictation = { field: field, base: field.value ? field.value.replace(/\s*$/, " ") : "", button: button, engine: engine, rec: null };
     button.classList.add("on");
     button.setAttribute("aria-pressed", "true");
@@ -669,8 +692,7 @@
       if (dictation) dictation.field.value = dictation.base + finalText + interim;
     };
     rec.onerror = function (e) {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("Allow the microphone for this site, then try again.");
-      else if (e.error !== "no-speech" && e.error !== "aborted") toast("Speech to text stopped.");
+      if (e.error !== "no-speech" && e.error !== "aborted") { endDictation(); toast(dictationErrorText(e.error)); }
     };
     rec.onend = function () { endDictation(); };
     dictation.rec = rec;
@@ -684,7 +706,7 @@
     else if (state === "listening") { /* the button already shows it */ }
     else if (state === "permission") { endDictation(); toast("Allow the microphone for Compain, then tap the button again."); }
     else if (state === "permitted") { toast("Microphone allowed. Tap the button again to dictate."); }
-    else if (state === "error") { endDictation(); if (text !== "unavailable") toast("Speech to text stopped."); }
+    else if (state === "error") { endDictation(); toast(dictationErrorText(text)); }
   };
   function dictationButton(field) {
     var engine = dictationEngine();
@@ -1605,6 +1627,17 @@
         el("div", { class: "kpis" },
           kpi(chars.length, "characters"), kpi(chats.length, "chats"), kpi(msgs, "messages")))));
 
+    // V4 (Android app): the profile shows your characters as a grid instead of the stats (see designs.css).
+    if (activeDesign() === "v4") {
+      var grid = el("div", { class: "v4-grid" });
+      chars.forEach(function (c) {
+        grid.appendChild(el("a", { class: "v4-char", href: "#characters", "aria-label": c.name },
+          avatar(c.name, c.id, c.has_picture, "lg"), el("span", { text: c.name })));
+      });
+      grid.appendChild(el("a", { class: "v4-char new", href: "#characters", "aria-label": "New character" },
+        el("span", { class: "v4-plus", "aria-hidden": "true", text: "+" }), el("span", { text: "New character" })));
+      view.appendChild(el("div", { class: "v4-chars" }, el("div", { class: "v4-sec", text: "Your characters" }), grid));
+    }
     var picInput = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", style: "display:none", "aria-label": "Profile picture" });
     picInput.addEventListener("change", async function () {
       var f = picInput.files && picInput.files[0];

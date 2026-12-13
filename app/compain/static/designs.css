@@ -467,4 +467,24 @@ pre.codes { padding: 12px 14px; border-radius: 12px; background: var(--surface-2
     background: linear-gradient(135deg, #d21ed0, #7c3aed 55%, #3b82f6); border: 0; border-radius: 50%; color: #fff; box-shadow: none;
   }
   :root[data-design="v4"] .toast { border-radius: 20px; }
+  /* V4 is always dark: the ground, text and surfaces are set here, whatever palette or light mode is chosen. */
+  :root[data-design="v4"] {
+    --bg: #000; --fg: #f5f5f7; --muted: #8e8e96; --surface: #121216; --surface-2: #1a1a1f; --line: #26262d;
+    color-scheme: dark;
+  }
+  :root[data-design="v4"] .profile-card .cover { background: linear-gradient(135deg, #d21ed0, #7c3aed 55%, #3b82f6); }
+  /* V4 profile: your characters as a grid */
+  :root[data-design="v4"] .v4-chars { margin-top: 18px; }
+  :root[data-design="v4"] .v4-sec { font-size: 13px; color: var(--muted); font-weight: 600; margin: 0 4px 10px; }
+  :root[data-design="v4"] .v4-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  :root[data-design="v4"] .v4-char { background: #121216; border: 1px solid #1f1f26; border-radius: 22px; padding: 14px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; color: #f5f5f7; text-align: center; font-size: 13px; font-weight: 600; }
+  :root[data-design="v4"] .v4-char .avatar { width: 56px; height: 56px; }
+  :root[data-design="v4"] .v4-char.new .v4-plus { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    border: 1.5px dashed #3f3f46; font-size: 24px; font-weight: 400; }
+  /* V4 login: black, dark fields, gradient button */
+  :root[data-design="v4"] #view-login { background: #000; }
+  :root[data-design="v4"] .login { background: transparent; border: 0; box-shadow: none; }
+  :root[data-design="v4"] .login input { background: #121216; border-color: #26262d; border-radius: 14px; }
+  :root[data-design="v4"] .login button.primary { background: linear-gradient(135deg, #d21ed0, #7c3aed 55%, #3b82f6); border: 0; border-radius: 14px; color: #fff; box-shadow: none; }
 }

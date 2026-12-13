@@ -2,6 +2,13 @@
 
 All notable changes to Compain. Newest first.
 
+## 1.16.1 – 2026-12-13
+
+- **Speech to text says what went wrong.** Before, every failure showed the same "Speech to text stopped." Now the message names the cause: the speech service cannot be reached (no internet), the microphone is not allowed, no microphone found, the phone's speech recogniser has an error (with its name), busy, language not available. Plain http addresses are refused up front, because browsers allow the microphone only on https and localhost.
+- **V4 profile shows your characters** as a grid (Your characters, plus *New character*) instead of the Start-style highlights; the stats stay.
+- **V4 is always dark**, also for the login screen and the profile.
+- Android app 1.2.1 (versionCode 4): the recogniser's error names reach the page.
+
 ## 1.16.0 – 2026-12-13
 
 - **Speech to text in the chat.** A round button beside the send button turns speech into text in the message field. You speak, the text lands in the field, you check it and send it as usual. Nothing is sent as audio, and there are still no voice messages or voice chat.
