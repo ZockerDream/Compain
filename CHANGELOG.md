@@ -2,6 +2,12 @@
 
 All notable changes to Compain. Newest first.
 
+## 1.16.2 – 2026-12-13
+
+- **Speech to text listens in English (`en-US`)** in the browser and in the Android app. German dictation is no longer used.
+- **Android app tries other languages** if the phone's recogniser does not know the requested language: the plain form, then English, before it reports "This language is not available for speech to text."
+- Android app 1.2.2 (versionCode 5).
+
 ## 1.16.1 – 2026-12-13
 
 - **Speech to text says what went wrong.** Before, every failure showed the same "Speech to text stopped." Now the message names the cause: the speech service cannot be reached (no internet), the microphone is not allowed, no microphone found, the phone's speech recogniser has an error (with its name), busy, language not available. Plain http addresses are refused up front, because browsers allow the microphone only on https and localhost.

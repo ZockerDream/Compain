@@ -632,9 +632,9 @@
     }
     return (window.SpeechRecognition || window.webkitSpeechRecognition) ? "browser" : null;
   }
+  // Speech input is English for now, as requested; German is not used for dictation.
   function dictationLang() {
-    var de = prefs.uiLanguage === "de" || (prefs.uiLanguage !== "en" && (navigator.language || "").indexOf("de") === 0);
-    return de ? "de-DE" : "en-US";
+    return "en-US";
   }
   // What went wrong, in words. Browser error names and the Android recogniser's names both end up here.
   function dictationErrorText(code) {

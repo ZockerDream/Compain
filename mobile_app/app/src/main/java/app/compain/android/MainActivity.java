@@ -256,6 +256,9 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
+    /** Languages still to try for this dictation: the asked one, its plain form ("de"), then English. */
+    private java.util.ArrayList<String> dictationFallbacks = new java.util.ArrayList<>();
+
     private void startListening(String lang) {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { dictationStatus("error", "unavailable"); return; }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -263,6 +266,13 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMISSION_MIC);
             return;
         }
+        String asked = lang == null || lang.isEmpty() ? Locale.getDefault().toLanguageTag() : lang;
+        dictationFallbacks = new java.util.ArrayList<>();
+        if (!asked.equals("en-US")) {
+            String plain = asked.split("-")[0];
+            if (!plain.equals(asked)) dictationFallbacks.add(plain);
+        }
+        dictationFallbacks.add("en-US");
         if (speech == null) {
             speech = SpeechRecognizer.createSpeechRecognizer(this);
             speech.setRecognitionListener(new RecognitionListener() {
@@ -275,15 +285,25 @@ public class MainActivity extends Activity {
                 @Override public void onPartialResults(Bundle partial) { sendResult("partial", partial); }
                 @Override public void onResults(Bundle results) { sendResult("final", results); dictationStatus("end", ""); }
                 @Override public void onError(int error) {
+                    // The phone does not know this language (or it is not downloaded): try the next one first.
+                    if ((error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
+                            && !dictationFallbacks.isEmpty()) {
+                        startWith(dictationFallbacks.remove(0));
+                        return;
+                    }
                     // No match and silence are normal ends of a dictation, not errors.
                     if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) dictationStatus("end", "");
                     else dictationStatus("error", errorName(error));
                 }
             });
         }
+        startWith(asked);
+    }
+
+    private void startWith(String lang) {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang == null || lang.isEmpty() ? Locale.getDefault().toLanguageTag() : lang);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         speech.startListening(i);
     }
