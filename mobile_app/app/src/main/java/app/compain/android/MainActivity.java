@@ -256,7 +256,7 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
-    /** Languages still to try for this dictation: the asked one, its plain form ("de"), then English. */
+    /** Languages still to try for this dictation: the asked one, then its plain form ("de"). */
     private java.util.ArrayList<String> dictationFallbacks = new java.util.ArrayList<>();
 
     private void startListening(String lang) {
@@ -268,11 +268,8 @@ public class MainActivity extends Activity {
         }
         String asked = lang == null || lang.isEmpty() ? Locale.getDefault().toLanguageTag() : lang;
         dictationFallbacks = new java.util.ArrayList<>();
-        if (!asked.equals("en-US")) {
-            String plain = asked.split("-")[0];
-            if (!plain.equals(asked)) dictationFallbacks.add(plain);
-        }
-        dictationFallbacks.add("en-US");
+        String plain = asked.split("-")[0];
+        if (!plain.equals(asked)) dictationFallbacks.add(plain);
         if (speech == null) {
             speech = SpeechRecognizer.createSpeechRecognizer(this);
             speech.setRecognitionListener(new RecognitionListener() {

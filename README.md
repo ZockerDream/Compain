@@ -6,7 +6,7 @@ A private, self-hosted AI roleplay chat app. Compain is a personal replacement f
 
 ## Status
 
-Version 1.16.2 (2026-12-13): speech to text in the chat, V4 design (Android app), web app (English and German), Android app, API, Server Management, live sync, story memory, relationship, backups, Docker with PostgreSQL and a self-hosted model, and tests (92 API tests, 145 browser checks). See [agent.md](agent.md) for the exact state, the open points and how to release; every change is in [CHANGELOG.md](CHANGELOG.md).
+Version 1.16.3 (2026-12-13): speech to text in the chat, V4 design (Android app), web app (English and German), Android app, API, Server Management, live sync, story memory, relationship, backups, Docker with PostgreSQL and a self-hosted model, and tests (92 API tests, 145 browser checks). See [agent.md](agent.md) for the exact state, the open points and how to release; every change is in [CHANGELOG.md](CHANGELOG.md).
 
 **Continue the work:** read [agent.md](agent.md) (current status, open points, release steps), then [technical.md](technical.md).
 

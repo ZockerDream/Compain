@@ -2,6 +2,12 @@
 
 All notable changes to Compain. Newest first.
 
+## 1.16.3 – 2026-12-13
+
+- **Speech to text works in German and English.** 1.16.2 wrongly switched it to English only. It follows the interface language again: German (`de-DE`) with the German interface, otherwise English (`en-US`).
+- **No silent switch to English in the Android app.** If the phone's recogniser does not know German, the app tries `de` and then says the language is not available, instead of transcribing German speech as English.
+- Android app 1.2.3 (versionCode 6).
+
 ## 1.16.2 – 2026-12-13
 
 - **Speech to text listens in English (`en-US`)** in the browser and in the Android app. German dictation is no longer used.
