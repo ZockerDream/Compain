@@ -8,6 +8,15 @@
     "Home": "Start", "Chats": "Chats", "Characters": "Charaktere", "Community": "Community", "Profile": "Profil",
     "Settings": "Einstellungen", "Server Management": "Server-Verwaltung", "Admin": "Admin", "User": "Benutzer",
     "Loading…": "Lädt…",
+    // speech to text in the chat
+    "Speech to text": "Sprache zu Text",
+    "Speech to text: speak, the text goes into the field.": "Sprache zu Text: sprich, der Text landet im Textfeld.",
+    "Speech to text: speak, the text goes into the field. The browser's speech service hears your voice (Chrome and Edge: Google).": "Sprache zu Text: sprich, der Text landet im Textfeld. Der Spracherkennungsdienst des Browsers hört deine Stimme (Chrome und Edge: Google).",
+    "Speech to text is not available on this device.": "Sprache zu Text ist auf diesem Gerät nicht verfügbar.",
+    "Allow the microphone for this site, then try again.": "Erlaube das Mikrofon für diese Seite und versuche es erneut.",
+    "Speech to text stopped.": "Sprache zu Text wurde beendet.",
+    "Allow the microphone for Compain, then tap the button again.": "Erlaube das Mikrofon für Compain, dann tippe den Knopf erneut.",
+    "Microphone allowed. Tap the button again to dictate.": "Mikrofon erlaubt. Tippe den Knopf erneut zum Diktieren.",
     // login
     "Welcome back": "Willkommen zurück", "Username": "Benutzername", "Password": "Passwort", "Stay logged in": "Angemeldet bleiben",
     "Logs in for 48 hours.": "Anmeldung gilt 48 Stunden.", "Stays logged in on this device.": "Bleibt auf diesem Gerät angemeldet.",

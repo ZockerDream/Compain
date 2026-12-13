@@ -2,6 +2,14 @@
 
 All notable changes to Compain. Newest first.
 
+## 1.16.0 – 2026-12-13
+
+- **Speech to text in the chat.** A round button beside the send button turns speech into text in the message field. You speak, the text lands in the field, you check it and send it as usual. Nothing is sent as audio, and there are still no voice messages or voice chat.
+  - **Android app:** the phone's own speech recogniser (microphone permission asked once; the microphone runs only while the button is on).
+  - **Browser:** the browser's speech service. In Chrome and Edge that service runs at Google, so the voice leaves your server; the button's tooltip says so. Where the browser has no speech service, the button is hidden.
+- **V4 design (phones only, Android app).** Black ground, dark cards, a floating icon-only bottom bar (Start, Characters, Chats, Community, Profile) and gradient accents on your bubbles, the send button and the active tab. Choose it in Settings → Design next to Classic, Glass and V3.
+- Android app 1.2.0 (versionCode 3): asks for the microphone for speech to text.
+
 ## 1.15.0 – 2026-12-05
 
 - **Shorter standard replies.** New chats ask for *Short* replies (about 25 words) instead of *Medium*, which keeps replies of the self-hosted Mistral model within a minute on a processor. Chats that already saved *Medium* keep it; change it in Settings → Reply length.

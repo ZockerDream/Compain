@@ -33,6 +33,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import java.util.Locale;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -67,7 +71,9 @@ public class MainActivity extends Activity {
     private static final int PICK_FILES = 1;
     private static final int NIGHT = 0xFF0E0B12;
     private static final String ACTION_INSTALL_STATUS = "app.compain.android.INSTALL_STATUS";
+    private static final int PERMISSION_MIC = 3;
     private volatile boolean updating = false;
+    private SpeechRecognizer speech;
 
     private FrameLayout root;
     private WebView web;
@@ -229,6 +235,71 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void retry() {
             runOnUiThread(() -> { String s = server(); web.loadUrl(s.isEmpty() ? SETUP_PAGE : s); });
+        }
+
+        /** Speech to text: is the phone's recogniser available at all? */
+        @JavascriptInterface public boolean dictationAvailable() { return SpeechRecognizer.isRecognitionAvailable(MainActivity.this); }
+
+        /** Start listening in lang (a language tag such as "de-DE"); results come to window.compainDictation. */
+        @JavascriptInterface public void startDictation(String lang) { runOnUiThread(() -> startListening(lang)); }
+
+        @JavascriptInterface public void stopDictation() { runOnUiThread(() -> { if (speech != null) speech.stopListening(); }); }
+
+        @JavascriptInterface public void cancelDictation() { runOnUiThread(() -> { if (speech != null) speech.cancel(); }); }
+    }
+
+    // ---------- speech to text (dictation into the chat field, never a voice message) ----------
+
+    /** Tell the page: window.compainDictation(state, text). States: listening, partial, final, end, error, permission, permitted. */
+    private void dictationStatus(String state, String text) {
+        String js = "window.compainDictation && window.compainDictation(" + quote(state) + "," + quote(text) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    private void startListening(String lang) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { dictationStatus("error", "unavailable"); return; }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            dictationStatus("permission", "");
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PERMISSION_MIC);
+            return;
+        }
+        if (speech == null) {
+            speech = SpeechRecognizer.createSpeechRecognizer(this);
+            speech.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle params) { dictationStatus("listening", ""); }
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float rmsdB) { }
+                @Override public void onBufferReceived(byte[] buffer) { }
+                @Override public void onEndOfSpeech() { }
+                @Override public void onEvent(int eventType, Bundle params) { }
+                @Override public void onPartialResults(Bundle partial) { sendResult("partial", partial); }
+                @Override public void onResults(Bundle results) { sendResult("final", results); dictationStatus("end", ""); }
+                @Override public void onError(int error) {
+                    // No match and silence are normal ends of a dictation, not errors.
+                    if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) dictationStatus("end", "");
+                    else dictationStatus("error", String.valueOf(error));
+                }
+            });
+        }
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang == null || lang.isEmpty() ? Locale.getDefault().toLanguageTag() : lang);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        speech.startListening(i);
+    }
+
+    private void sendResult(String state, Bundle b) {
+        if (b == null) return;
+        java.util.ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        if (r != null && !r.isEmpty()) dictationStatus(state, r.get(0));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_MIC) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            dictationStatus(ok ? "permitted" : "error", ok ? "" : "microphone");
         }
     }
 
@@ -453,6 +524,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (speech != null) speech.destroy();
         if (web != null) web.destroy();
         super.onDestroy();
     }

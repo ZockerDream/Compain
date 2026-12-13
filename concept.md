@@ -53,7 +53,7 @@ A private, self-hosted roleplay app for the owner and the people the owner invit
 6. **Quick replies:** one-tap prompts above the input (Continue, Describe the scene, Shorter, Longer, Narrate the weather).
 7. **Live sync:** a message sent on the phone appears on the computer, and the reverse, in real time.
 8. **Pinned chats:** the user can pin any chat to the top of the list.
-9. **Chat only:** no voice, no image generation.
+9. **Chat only:** no voice messages, no voice chat, no image generation. Dictation into the text field is allowed (speech to text, 1.16.0); it never sends audio.
 11. **Chat tools (0.4.0):** Markdown in messages, Stop, Regenerate with versions, Continue, edit and delete messages, "Save and resend", search in a chat.
 12. **Search, bookmarks and waiting line (1.3.0):** search over all chats (opens the chat at the message), bookmarks only for the user (per chat and all at once), and a visible waiting line for the self-hosted model (place in line, model loading, reading the story).
 12. **Persona:** your role name and description; every character knows it.
@@ -123,7 +123,7 @@ Ten sections, as in the mockup:
 - No public marketplace, feeds, or social features beyond sharing characters in Community.
 - No payments or subscriptions inside the app.
 - No image generation.
-- No voice chat.
+- No voice chat and no voice messages. Speech to text only: the spoken words go into the text field, no audio is kept or sent.
 
 ## Content rules
 
@@ -162,7 +162,7 @@ The owner's answers, kept as written, for reference.
 - **Card formats:** the suggested SillyTavern V1/V2 and PNG formats are accepted.
 - **Length:** about 500 messages per chat. Important messages are always remembered in that chat.
 - **Backups:** automated nightly backup. PostgreSQL if possible.
-- **Voice:** no voice. Chat only, no pictures and the like.
+- **Voice:** no voice messages and no voice chat. Speech to text into the chat field is allowed (see 1.16.0); in the browser the browser's own speech service hears the voice, on Android the phone's recogniser does.
 - **Phone layout:** yes.
 - **Login:** 48 hours, permanent with "remember me". Phones stay logged in.
 - **Admin panel:** manages the app, backups, users, and characters. Delete and edit characters only from admin.

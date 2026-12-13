@@ -621,6 +621,81 @@
 
   /* ---------- conversation ---------- */
 
+  // ---------- speech to text: dictation into the chat field (never a voice message) ----------
+  // Android app: the phone's own recogniser, through window.CompainApp (MainActivity). Browser: the browser's
+  // speech service. In Chrome and Edge that service is run by Google, so the voice leaves the server; the
+  // button's tooltip says so. Nothing is recorded or sent as audio by Compain itself.
+  var dictation = null; // { field, base, button, engine, rec } while the microphone is on
+  function dictationEngine() {
+    if (window.CompainApp && typeof window.CompainApp.dictationAvailable === "function") {
+      try { if (window.CompainApp.dictationAvailable()) return "native"; } catch (e) { /* old app: browser path */ }
+    }
+    return (window.SpeechRecognition || window.webkitSpeechRecognition) ? "browser" : null;
+  }
+  function dictationLang() {
+    var de = prefs.uiLanguage === "de" || (prefs.uiLanguage !== "en" && (navigator.language || "").indexOf("de") === 0);
+    return de ? "de-DE" : "en-US";
+  }
+  function endDictation() {
+    if (!dictation) return;
+    dictation.button.classList.remove("on");
+    dictation.button.setAttribute("aria-pressed", "false");
+    dictation = null;
+  }
+  function stopDictation() {
+    if (!dictation) return;
+    if (dictation.engine === "native") { window.CompainApp.stopDictation(); endDictation(); }
+    else if (dictation.rec) { dictation.rec.stop(); } // onend closes it
+  }
+  function startDictation(field, button) {
+    if (dictation) { stopDictation(); return; }
+    var engine = dictationEngine();
+    if (!engine) { toast("Speech to text is not available on this device."); return; }
+    dictation = { field: field, base: field.value ? field.value.replace(/\s*$/, " ") : "", button: button, engine: engine, rec: null };
+    button.classList.add("on");
+    button.setAttribute("aria-pressed", "true");
+    if (engine === "native") { window.CompainApp.startDictation(dictationLang()); return; }
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var rec = new Rec();
+    var finalText = "";
+    rec.lang = dictationLang();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = function (e) {
+      var interim = "";
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+      }
+      if (dictation) dictation.field.value = dictation.base + finalText + interim;
+    };
+    rec.onerror = function (e) {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("Allow the microphone for this site, then try again.");
+      else if (e.error !== "no-speech" && e.error !== "aborted") toast("Speech to text stopped.");
+    };
+    rec.onend = function () { endDictation(); };
+    dictation.rec = rec;
+    rec.start();
+  }
+  // Results from the Android app (window.compainDictation, called by MainActivity).
+  window.compainDictation = function (state, text) {
+    if (!dictation) return;
+    if (state === "partial" || state === "final") dictation.field.value = dictation.base + text;
+    else if (state === "end") endDictation();
+    else if (state === "listening") { /* the button already shows it */ }
+    else if (state === "permission") { endDictation(); toast("Allow the microphone for Compain, then tap the button again."); }
+    else if (state === "permitted") { toast("Microphone allowed. Tap the button again to dictate."); }
+    else if (state === "error") { endDictation(); if (text !== "unavailable") toast("Speech to text stopped."); }
+  };
+  function dictationButton(field) {
+    var engine = dictationEngine();
+    var b = el("button", { class: "dictate", type: "button", "aria-label": "Speech to text", "aria-pressed": "false",
+      title: engine === "browser" ? "Speech to text: speak, the text goes into the field. The browser's speech service hears your voice (Chrome and Edge: Google)." : "Speech to text: speak, the text goes into the field." },
+      icon("i-speech"));
+    if (!engine) b.hidden = true;
+    b.addEventListener("click", function () { startDictation(field, b); });
+    return b;
+  }
+
   async function renderConversation(pane, chatId, chats, drawList) {
     var chat = await api("/api/chats/" + chatId);
     if (!pane.isConnected) return; // a newer render replaced this one meanwhile
@@ -923,7 +998,7 @@
 
     var input = el("textarea", { rows: "1", placeholder: "Write your line or action…", "aria-label": "Message" });
     var sendBtn = el("button", { class: "primary send", type: "submit", "aria-label": "Send" }, icon("i-send"));
-    var form = el("form", { class: "composer" }, input, sendBtn);
+    var form = el("form", { class: "composer" }, input, dictationButton(input), sendBtn);
     pane.appendChild(form);
     // After a reply the chat is drawn again: put the cursor back into the field (and keep what was typed meanwhile).
     state.drafts = state.drafts || {};
