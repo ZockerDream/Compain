@@ -407,6 +407,12 @@ pre.codes { padding: 12px 14px; border-radius: 12px; background: var(--surface-2
    Set by the app per device (localStorage compain.app.design = "v3"); the browser never offers it.
    Look: a floating capsule for navigation, flat rounded cards, solid accent bubbles for the user and
    quiet outlined bubbles for the character, larger headings. Wide screens show the normal look. */
+/* ---------- V4 (Android app only, phones only) ----------
+   Black ground, flat dark cards, a floating icon-only bar, gradient accents (magenta, violet, blue)
+   on the user's bubbles, the send button and the active tab. Wide screens show the normal look. */
+.design-card .mini.v4 { background: #000; }
+.design-card .mini.v4 .panel { background: #1a1a1f; border: 0; border-radius: 12px; }
+.design-card .mini.v4 .nav-pill { position: absolute; left: 22%; right: 22%; bottom: 8px; height: 14px; border-radius: 99px; background: linear-gradient(90deg, #d21ed0, #7c3aed, #3b82f6); }
 .design-card .mini.v3 { background: radial-gradient(120px 60px at 80% 0%, var(--glow), transparent 70%), var(--bg); }
 .design-card .mini.v3 .panel { background: var(--surface-2); border: 0; border-radius: 12px; }
 .design-card .mini.v3 .nav-pill { position: absolute; left: 22%; right: 22%; bottom: 8px; height: 14px; border-radius: 99px; background: var(--accent); }
@@ -430,4 +436,35 @@ pre.codes { padding: 12px 14px; border-radius: 12px; background: var(--surface-2
   :root[data-design="v3"] .msg.char .bubble { background: transparent; border: 1px solid var(--line); border-bottom-left-radius: 8px; }
   :root[data-design="v3"] .msg.user .bubble { background: var(--accent); background-image: none; color: var(--accent-fg); border-bottom-right-radius: 8px; }
   :root[data-design="v3"] .toast { border-radius: 20px; }
+
+  /* V4 */
+  :root[data-design="v4"] body { background: #000; }
+  :root[data-design="v4"] .card { border: 1px solid #1f1f26; border-radius: 22px; background: #121216; box-shadow: none; }
+  :root[data-design="v4"] .page-head h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  :root[data-design="v4"] .bottombar {
+    isolation: isolate; background: transparent; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px)); gap: 0;
+  }
+  :root[data-design="v4"] .bottombar::before {
+    content: ""; position: absolute; z-index: -1; inset: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-radius: 99px; background: #1a1a1f; border: 1px solid #26262d; box-shadow: 0 14px 34px rgb(0 0 0 / .5);
+  }
+  /* Icon only: the label stays for screen readers. */
+  :root[data-design="v4"] .bottombar button { border-radius: 99px; padding: 10px 0; position: relative; }
+  :root[data-design="v4"] .bottombar button span:not(.nav-badge) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  :root[data-design="v4"] .bottombar button[aria-current="page"] {
+    background: linear-gradient(135deg, #d21ed0, #7c3aed 55%, #3b82f6); color: #fff;
+  }
+  :root[data-design="v4"] .msg .bubble { border-radius: 26px; box-shadow: none; }
+  :root[data-design="v4"] .msg.char .bubble { background: #1c1c22; border: 0; border-bottom-left-radius: 8px; }
+  :root[data-design="v4"] .msg.user .bubble {
+    background: linear-gradient(135deg, #d21ed0, #7c3aed 55%, #3b82f6); color: #fff; border-bottom-right-radius: 8px;
+  }
+  :root[data-design="v4"] .composer textarea { background: #1a1a1f; border-color: #26262d; border-radius: 99px; }
+  :root[data-design="v4"] .composer button.primary.send {
+    background: linear-gradient(135deg, #d21ed0, #7c3aed 55%, #3b82f6); border: 0; border-radius: 50%; color: #fff; box-shadow: none;
+  }
+  :root[data-design="v4"] .toast { border-radius: 20px; }
 }

@@ -142,8 +142,11 @@
   var APP_DESIGNS = [
     { id: "classic", name: "Classic", sub: "Sidebar, solid surfaces", glassy: false, top: false },
     { id: "glass", name: "Glass", sub: "Glass panels over a background", glassy: true, top: false },
-    { id: "v3", name: "V3", sub: "Floating bottom bar, flat bubbles. Phones only.", glassy: false, top: false, v3: true }
+    { id: "v3", name: "V3", sub: "Floating bottom bar, flat bubbles. Phones only.", glassy: false, top: false, v3: true },
+    { id: "v4", name: "V4", sub: "Black, gradient bubbles, icon bar. Phones only.", glassy: false, top: false, v4: true }
   ];
+  // V4 bottom bar: icon-only, in this order. Other designs keep the NAV order.
+  var V4_BAR = ["home", "characters", "chats", "community", "profile"];
   var BACKGROUNDS = [["dusk", "Dusk"], ["night", "Night"], ["forest", "Forest"], ["none", "None"], ["custom", "My picture"]];
   var MODELS = [
     { value: "self", label: "Self-hosted model (unlimited)" },
@@ -275,7 +278,10 @@
     if (me && me.role === "admin") {
       desk.appendChild(el("button", { "data-go": "admin", onclick: function () { go("admin"); } }, icon("i-shield"), el("span", { text: "Server Management" })));
     }
-    NAV.slice(0, 5).forEach(function (n) {
+    var barItems = activeDesign() === "v4"
+      ? V4_BAR.map(function (id) { return NAV.filter(function (n) { return n.id === id; })[0]; })
+      : NAV.slice(0, 5);
+    barItems.forEach(function (n) {
       bar.appendChild(el("button", { "data-go": n.id, onclick: function () { go(n.id); } }, icon(n.icon), el("span", { text: n.label }),
         n.id === "profile" ? el("i", { class: "badge nav-badge help-badge", hidden: true }) : null));
     });
@@ -1876,8 +1882,8 @@
     var current = activeDesign();
     var designs = el("div", { class: "design-grid", role: "radiogroup", "aria-label": "Design" });
     (inShell ? APP_DESIGNS : DESIGNS).forEach(function (d) {
-      var mini = d.v3
-        ? el("span", { class: "mini v3" }, el("span", { class: "panel", style: "left:8px;top:8px;right:8px;bottom:30px" }), el("span", { class: "nav-pill" }))
+      var mini = d.v3 || d.v4
+        ? el("span", { class: "mini " + (d.v4 ? "v4" : "v3") },el("span", { class: "panel", style: "left:8px;top:8px;right:8px;bottom:30px" }), el("span", { class: "nav-pill" }))
         : el("span", { class: "mini" + (d.glassy ? " glassy" : "") },
           d.top ? el("span", { class: "bar" }, el("b")) : el("span", { class: "side" }),
           el("span", { class: "panel", style: d.top ? "left:6px;top:26px" : "left:calc(22% + 12px);top:6px" }));
@@ -1885,7 +1891,7 @@
         onclick: function () {
           if (inShell) setAppPref("design", d.id);
           else { prefs.design = d.id; savePrefs(); }
-          applyPrefs(); renderSettings();
+          applyPrefs(); buildNav(); if (state.route) go(state.route); renderSettings();
         } },
         mini,
         el("span", { class: "name" }, el("span", { text: d.name }), current === d.id ? el("span", { class: "pill accent", text: "Active" }) : null),
